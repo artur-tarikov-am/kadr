@@ -219,9 +219,7 @@ final class AgentTools {
     }
 
     private func publish(_ png: Data) throws -> ToolResult {
-        let folder = URL.temporaryDirectory.appending(path: "Kadr")
-        let file = folder.appending(path: "kadr-\(UUID().uuidString.prefix(8)).png")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = try URL.temporaryKadrFile("kadr-\(UUID().uuidString.prefix(8)).png")
         try png.write(to: file)
         guard let picture = Snapshot(contentsOf: file)?.image else { throw Failure.noPicture(file.path) }
         let shown = picture.fitted(longSide: Self.shownLongSide)

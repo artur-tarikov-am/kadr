@@ -12,9 +12,9 @@
   <img src="docs/images/demo.gif" width="840" alt="An area is selected on an invoice. An arrow points at the total, a rectangle goes around the discount, the email and the card number are censored, and the picture is pasted into a message.">
 </p>
 
-Press ⇧⌘9, select an area, draw arrows and rectangles on it, censor what others should not see, press ⌘C. The picture is in the clipboard. AI agents can take and mark screenshots too, through MCP.
+Press ⇧⌘9, select an area, draw arrows and rectangles on it, censor what others should not see, press ⌘C. The picture is in the clipboard. ⌘R records the area as a GIF instead. AI agents can take and mark screenshots too, through MCP.
 
-I liked Lightshot, but its last update in the Mac App Store is from July 2019, so I made my own. Kadr is a 2.5 MB download. It takes about 30 MB of memory and no processor time between screenshots, and it never goes online. There is no video and no scrolling capture. The name is Russian for a frame of film.
+I liked Lightshot, but its last update in the Mac App Store is from July 2019, so I made my own. Kadr is a 2.5 MB download. It takes about 30 MB of memory and no processor time between screenshots, and it never goes online. There is no video with sound and no scrolling capture. The name is Russian for a frame of film.
 
 ## Install
 
@@ -32,12 +32,13 @@ To build Kadr yourself, run `./install.sh`. It needs Xcode. I use version 27.
 
 | Key | What it does |
 |---|---|
-| ⇧⌘9 | freezes the screen so you can select an area |
+| ⇧⌘9 | freezes the screen so you can select an area, stops a recording |
 | 1, 2, 3 | arrow, rectangle, censor |
 | ⌘Z, ⇧⌘Z | undo, redo |
 | ⌘A | selects the whole screen |
 | ⌘C or Enter | copies the picture and closes |
 | ⌘S | saves a PNG |
+| ⌘R | records the area as a GIF |
 | Esc | closes |
 
 The toolbar has the same tools and four colors. Drag a side or a corner to resize the selection. Drag outside it to start a new one.
@@ -45,6 +46,14 @@ The toolbar has the same tools and four colors. Drag a side or a corner to resiz
 Click the Kadr icon in the menu bar to change ⇧⌘9, which Slack uses for quotes, or to open Kadr at login.
 
 Large digits stay readable under a plain mosaic, so Kadr also shuffles the blocks. A test checks the result with text recognition.
+
+## Recording
+
+Select an area and press ⌘R. The overlay goes away and a red line stays around the area; the line does not get into the recording. To stop, press ⇧⌘9 again or click the icon in the menu bar. The GIF is in the clipboard as a file: ⌘V puts it into a chat, or into a folder in Finder. Paste it somewhere to keep it, because Kadr leaves it in a temporary folder.
+
+Kadr records 20 frames per second, at normal size even on a Retina display. Five seconds of a scrolling 800 × 500 window take about 4 MB. If little moves, the file is much smaller, because only the changed part of a frame is written.
+
+Marks are not recorded, so the button is off while there is something drawn on the area. A censored spot would stay in place while the secret scrolls out from under it.
 
 ## MCP
 

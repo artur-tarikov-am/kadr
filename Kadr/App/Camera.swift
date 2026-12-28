@@ -40,9 +40,7 @@ enum Camera {
     }
 
     static func display(_ id: CGDirectDisplayID) async throws -> Snapshot {
-        let content = try await content()
-        guard let display = content.displays.first(where: { $0.displayID == id }) else { throw Failure.noDisplay(id) }
-        return Snapshot(try await picture(of: filter(display, in: content)))
+        Snapshot(try await picture(of: filter(id)))
     }
 
     static func window(_ id: CGWindowID) async throws -> Snapshot {
@@ -50,6 +48,12 @@ enum Camera {
             throw Failure.noWindow(id)
         }
         return Snapshot(try await picture(of: SCContentFilter(desktopIndependentWindow: window)))
+    }
+
+    static func filter(_ id: CGDirectDisplayID) async throws -> SCContentFilter {
+        let content = try await content()
+        guard let display = content.displays.first(where: { $0.displayID == id }) else { throw Failure.noDisplay(id) }
+        return filter(display, in: content)
     }
 
     static func windowsFrontToBack() -> [CGWindowID] {

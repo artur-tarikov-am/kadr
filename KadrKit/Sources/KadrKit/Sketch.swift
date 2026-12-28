@@ -5,7 +5,7 @@ public struct Sketch: Sendable {
 
     public init() {}
 
-    public var canUndo: Bool { !annotations.isEmpty }
+    public var isEmpty: Bool { annotations.isEmpty }
 
     public mutating func add(_ annotation: Annotation) {
         annotations.append(annotation)

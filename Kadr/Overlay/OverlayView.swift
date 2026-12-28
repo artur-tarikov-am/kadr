@@ -38,7 +38,7 @@ final class OverlayView: NSView {
         selected = PictureView(snapshot)
         marks = MarksView(snapshot)
         border = BorderView(frame: snapshot.bounds)
-        toolbar = NSHostingView(rootView: Toolbar(holder: holder, canUndo: false, perform: perform))
+        toolbar = NSHostingView(rootView: Toolbar(holder: holder, isSketchEmpty: true, perform: perform))
         super.init(frame: snapshot.bounds)
 
         let shade = NSView(frame: snapshot.bounds)
@@ -186,6 +186,6 @@ final class OverlayView: NSView {
 
     private func showMarks() {
         marks.annotations = sketch.annotations + [draft].compactMap(\.self)
-        toolbar.rootView = Toolbar(holder: holder, canUndo: sketch.canUndo, perform: perform)
+        toolbar.rootView = Toolbar(holder: holder, isSketchEmpty: sketch.isEmpty, perform: perform)
     }
 }

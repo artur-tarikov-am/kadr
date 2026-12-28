@@ -3,7 +3,7 @@ import SwiftUI
 
 struct Toolbar: View {
     let holder: PenHolder
-    let canUndo: Bool
+    let isSketchEmpty: Bool
     let perform: (Command) -> Void
 
     var body: some View {
@@ -19,7 +19,9 @@ struct Toolbar: View {
             .disabled(holder.pen.tool == .censor)
             separator
             button("Undo", "arrow.uturn.backward", key: "⌘Z") { perform(.undo) }
-                .disabled(!canUndo)
+                .disabled(isSketchEmpty)
+            button("Record GIF", "record.circle", key: "⌘R") { perform(.record) }
+                .disabled(!isSketchEmpty)
             button("Save", "square.and.arrow.down", key: "⌘S") { perform(.save) }
             button("Close", "xmark", key: "Esc") { perform(.close) }
             button("Copy", "doc.on.doc", key: "⌘C") { perform(.copy) }

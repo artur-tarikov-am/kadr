@@ -7,9 +7,13 @@ final class KadrApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let app = KadrApp()
 
     private let holder = PenHolder()
+    private let menu = NSMenu()
     private var capture: Task<Void, Never>?
+    private var recorder: Recorder? { didSet { updateStatusItem() } }
     private lazy var statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    private lazy var hotKey = HotKey { [unowned self] in takeScreenshot() }
+    private lazy var hotKey = HotKey { [unowned self] in
+        if recorder == nil { takeScreenshot() } else { stopRecording() }
+    }
     private lazy var agents = AgentService(tools: AgentTools { [unowned self] in blink() })
 
     static func main() {
@@ -20,10 +24,10 @@ final class KadrApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         allowCursorChangesInBackground()
-        let menu = NSMenu()
         menu.delegate = self
-        statusItem.menu = menu
-        statusItem.button?.image = icon("rectangle.dashed")
+        statusItem.button?.target = self
+        statusItem.button?.action = #selector(stopRecording)
+        updateStatusItem()
         hotKey.register(Preferences.shortcut)
         report { try agents.followPreferences() }
         CGRequestScreenCaptureAccess()
@@ -58,12 +62,27 @@ final class KadrApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard Camera.isAllowed else { return explainAccess() }
         capture = Task {
             do {
-                await CaptureSession(try await Camera.displays(), holder: holder).run()
+                if let area = await CaptureSession(try await Camera.displays(), holder: holder).run() {
+                    try await record(area)
+                }
             } catch {
                 show(error)
             }
             capture = nil
         }
+    }
+
+    private func record(_ area: ScreenArea) async throws {
+        let recorder = Recorder(area)
+        self.recorder = recorder
+        defer { self.recorder = nil }
+        guard let file = try await recorder.run() else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.writeObjects([file as NSURL])
+    }
+
+    @objc private func stopRecording() {
+        recorder?.stop()
     }
 
     @objc private func changeShortcut() {
@@ -104,8 +123,14 @@ final class KadrApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.button?.image = icon("camera.fill")
         Task {
             try? await Task.sleep(for: .seconds(1))
-            statusItem.button?.image = icon("rectangle.dashed")
+            updateStatusItem()
         }
+    }
+
+    /// With a menu a click opens it, without one a click stops the recording.
+    private func updateStatusItem() {
+        statusItem.menu = recorder == nil ? menu : nil
+        statusItem.button?.image = icon(recorder == nil ? "rectangle.dashed" : "stop.circle.fill")
     }
 
     private func icon(_ symbol: String) -> NSImage? {

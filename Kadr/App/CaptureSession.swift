@@ -2,12 +2,13 @@ import AppKit
 import KadrKit
 import UniformTypeIdentifiers
 
-/// The overlays on all displays, from the frozen picture to the clipboard or a file.
+/// The overlays on all displays, from the frozen picture to the clipboard, a file or the start of a recording.
 final class CaptureSession {
     private let holder: PenHolder
     private var panels: [OverlayPanel] = []
     private var current: OverlayView?
-    private var finish: CheckedContinuation<Void, Never>?
+    private var areaToRecord: ScreenArea?
+    private var finish: CheckedContinuation<ScreenArea?, Never>?
 
     init(_ displays: [(display: NSScreen, snapshot: Snapshot)], holder: PenHolder) {
         self.holder = holder
@@ -20,8 +21,8 @@ final class CaptureSession {
         }
     }
 
-    /// Returns when the overlays are gone.
-    func run() async {
+    /// Returns when the overlays are gone, with an area if it has to be recorded.
+    func run() async -> ScreenArea? {
         await withCheckedContinuation {
             finish = $0
             show()
@@ -46,7 +47,7 @@ final class CaptureSession {
 
     private func close() {
         hide()
-        finish?.resume()
+        finish?.resume(returning: areaToRecord)
         finish = nil
     }
 
@@ -63,6 +64,7 @@ final class CaptureSession {
         case .selectAll: current?.selectAll()
         case .copy: copy()
         case .save: save()
+        case .record: record()
         case .close: close()
         }
     }
@@ -74,6 +76,14 @@ final class CaptureSession {
         NSPasteboard.general.setData(
             overlay.snapshot.png(of: selection, with: overlay.sketch.annotations), forType: .png
         )
+        close()
+    }
+
+    private func record() {
+        guard let overlay = current, let selection = overlay.selection, overlay.sketch.isEmpty,
+              let display = overlay.window?.screen
+        else { return }
+        areaToRecord = ScreenArea(display: display, rect: selection.integral)
         close()
     }
 
@@ -98,14 +108,5 @@ private extension NSScreen {
     /// The display without the camera notch, counted from its top left corner.
     var safeArea: CGRect {
         CGRect(x: 0, y: safeAreaInsets.top, width: frame.width, height: frame.height - safeAreaInsets.top)
-    }
-}
-
-private extension FormatStyle where Self == Date.VerbatimFormatStyle {
-    static var fileName: Self {
-        Date.VerbatimFormatStyle(
-            format: "\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits) at \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)).\(minute: .twoDigits).\(second: .twoDigits)",
-            timeZone: .current, calendar: .current
-        )
     }
 }

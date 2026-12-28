@@ -3,7 +3,7 @@ import Carbon.HIToolbox
 import KadrKit
 
 enum Command {
-    case pick(Tool), undo, redo, selectAll, copy, save, close
+    case pick(Tool), undo, redo, selectAll, copy, save, record, close
 
     init?(_ event: NSEvent) {
         let modifiers = event.modifierFlags.intersection([.command, .shift, .option, .control])
@@ -20,6 +20,7 @@ enum Command {
         case (.command, _, "a"): self = .selectAll
         case (.command, _, "c"): self = .copy
         case (.command, _, "s"): self = .save
+        case (.command, _, "r"): self = .record
         default: return nil
         }
     }
