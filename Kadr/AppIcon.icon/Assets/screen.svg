@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="dimmed" gradientUnits="userSpaceOnUse" x1="200" y1="0" x2="824" y2="1024"><stop offset="0" stop-color="#173A5E"/><stop offset="0.5" stop-color="#2A3F63"/><stop offset="1" stop-color="#5B3F4E"/></linearGradient>
+    <linearGradient id="bright" gradientUnits="userSpaceOnUse" x1="200" y1="0" x2="824" y2="1024"><stop offset="0" stop-color="#7CC4FF"/><stop offset="0.5" stop-color="#BFD9F7"/><stop offset="1" stop-color="#FFC9A3"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#dimmed)"/>
+  <rect x="236" y="268" width="552" height="488" fill="url(#bright)" stroke="#FFFFFF" stroke-width="14"/>
+  <g fill="#FFFFFF">
+    <rect x="210" y="242" width="52" height="52"/>
+    <rect x="210" y="486" width="52" height="52"/>
+    <rect x="210" y="730" width="52" height="52"/>
+    <rect x="486" y="242" width="52" height="52"/>
+    <rect x="486" y="730" width="52" height="52"/>
+    <rect x="762" y="242" width="52" height="52"/>
+    <rect x="762" y="486" width="52" height="52"/>
+    <rect x="762" y="730" width="52" height="52"/>
+  </g>
+</svg>
